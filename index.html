@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="مُـشَـفِّـر - أداة لتشفير وفك تشفير النصوص محلياً بخصوصية تامة بدون إنترنت">
+    <title>مُـشَـفِّـر | أداة الحماية القصوى</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #07090f;
+            --surface: #111522;
+            --surface-hover: #1a2133;
+            --border: #242c42;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #00e676; /* تم التغيير للون الأخضر الذي يعبر عن الأمان */
+            --primary-glow: rgba(0, 230, 118, 0.3);
+            --secondary: #b388ff;
+            --danger: #ff1744;
+            --warning: #ffea00;
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 230, 118, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(179, 136, 255, 0.08) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        .app-container { width: 100%; max-width: 650px; position: relative; }
+
+        header { text-align: center; margin-bottom: 2rem; }
+
+        .brand-title {
+            font-weight: 900; font-size: 3.5rem; letter-spacing: -1px;
+            background: linear-gradient(135deg, #ffffff, var(--primary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 0.2rem; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+
+        .brand-dot { color: var(--secondary); -webkit-text-fill-color: var(--secondary); animation: pulse 2.5s infinite; }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.7); } }
+
+        .tagline { color: var(--text-muted); font-size: 1.1rem; font-weight: 600; }
+
+        .main-nav {
+            display: flex; background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 0.5rem; margin-bottom: 1.5rem; gap: 0.5rem;
+        }
+
+        .nav-btn {
+            flex: 1; background: transparent; border: none; color: var(--text-muted);
+            font-size: 1rem; font-weight: 700; padding: 0.8rem; border-radius: 12px;
+            cursor: pointer; transition: var(--transition);
+        }
+
+        .nav-btn.active { background: var(--surface-hover); color: var(--primary); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+
+        .card {
+            background: rgba(17, 21, 34, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); position: relative; overflow: hidden;
+        }
+
+        .view-section { display: none; animation: fadeIn 0.4s ease; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-group { margin-bottom: 1.5rem; }
+        .form-label { display: block; margin-bottom: 0.5rem; font-weight: 700; font-size: 0.95rem; }
+
+        .text-input, .text-area {
+            width: 100%; background: #000; border: 1px solid var(--border); color: var(--text);
+            padding: 1rem; border-radius: 12px; outline: none; transition: var(--transition);
+            font-size: 1rem; line-height: 1.6;
+        }
+        
+        .text-input:focus, .text-area:focus { border-color: var(--primary); box-shadow: 0 0 15px var(--primary-glow); }
+        .text-area { min-height: 120px; resize: vertical; }
+
+        .password-container { position: relative; display: flex; align-items: center; }
+        .password-container .text-input { padding-left: 3rem; direction: ltr; text-align: left; font-family: 'JetBrains Mono', monospace;}
+        
+        .toggle-btn {
+            position: absolute; left: 10px; background: transparent; border: none; 
+            color: var(--text-muted); font-size: 1.2rem; cursor: pointer; padding: 0.5rem; transition: var(--transition);
+        }
+        .toggle-btn:hover { color: var(--primary); }
+
+        .action-btn-main {
+            width: 100%; padding: 1.2rem; border: none; border-radius: 12px; font-size: 1.2rem; 
+            font-weight: 800; cursor: pointer; transition: var(--transition); 
+            display: flex; align-items: center; justify-content: center; gap: 0.8rem;
+            background: linear-gradient(135deg, var(--primary), #00b0ff); color: #000;
+        }
+        
+        .action-btn-main.decrypt-mode { background: linear-gradient(135deg, var(--secondary), #ff4081); color: #fff;}
+        .action-btn-main:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); filter: brightness(1.1);}
+
+        .result-box {
+            background: #000; border: 2px dashed var(--border); border-radius: 12px;
+            padding: 1rem; margin-top: 1.5rem; position: relative; display: none;
+            word-break: break-all; font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; direction: ltr; text-align: left;
+        }
+
+        .result-box.show { display: block; animation: fadeIn 0.4s; }
+
+        .btn-action-small {
+            background: var(--surface-hover); color: var(--text); border: 1px solid var(--border);
+            border-radius: 8px; padding: 0.5rem 1rem; font-weight: 700; cursor: pointer;
+            transition: var(--transition); display: inline-flex; align-items: center; gap: 0.5rem;
+            margin-top: 10px; font-family: 'Cairo', sans-serif; float: right; direction: rtl;
+        }
+        .btn-action-small:hover { background: var(--primary); color: #000; border-color: var(--primary); }
+
+        .alert-box {
+            background: rgba(255, 234, 0, 0.1); border: 1px solid var(--warning); color: var(--warning);
+            padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem; font-size: 0.9rem; display: flex; align-items: flex-start; gap: 10px; line-height: 1.5;
+        }
+
+        .transparency-footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+        .transparency-footer span { color: var(--primary); font-weight: 700; }
+
+        .toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: var(--text); color: var(--bg-dark); padding: 1rem 2rem; border-radius: 30px;
+            font-weight: 800; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: var(--transition); opacity: 0; z-index: 1000;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        .clearfix::after { content: ""; clear: both; display: table; }
+
+        select.text-input { font-family: 'Cairo', sans-serif; cursor: pointer; direction: ltr; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        @media (max-width: 600px) { .brand-title { font-size: 2.8rem; } }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1 class="brand-title">مُـشَـفِّـر<span class="brand-dot">.</span></h1>
+            <p class="tagline">تشفير نصوص غير قابل للاختراق. لا أحد يراقبك.</p>
+        </header>
+
+        <nav class="main-nav">
+            <button class="nav-btn active" data-view="encrypt">🔒 تشفير</button>
+            <button class="nav-btn" data-view="decrypt">🔓 فك التشفير</button>
+            <button class="nav-btn" data-view="hash">🏷️ بصمة النص</button>
+        </nav>
+
+        <main class="card">
+            <!-- 1. قسم التشفير -->
+            <section id="view-encrypt" class="view-section active">
+                <div class="form-group">
+                    <label class="form-label">النص السري (الرسالة):</label>
+                    <textarea id="enc-text" class="text-area" placeholder="اكتب الرسالة، الرابط، أو البيانات التي تريد حمايتها..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">كلمة مرور التشفير (تحتاج لإعطائها للمستلم):</label>
+                    <div class="password-container">
+                        <input type="password" id="enc-pass" class="text-input" placeholder="كلمة المرور هنا...">
+                        <button class="toggle-btn" onclick="toggleVis('enc-pass', this)" title="إظهار/إخفاء">👁️</button>
+                    </div>
+                </div>
+
+                <button class="action-btn-main" id="btn-encrypt">تشفير النص (AES-256)</button>
+
+                <div class="result-box clearfix" id="enc-result-box">
+                    <div id="enc-output" style="max-height: 200px; overflow-y: auto;"></div>
+                    <button class="btn-action-small" onclick="copyResult('enc-output')">📋 نسخ الشفرة</button>
+                </div>
+            </section>
+
+            <!-- 2. قسم فك التشفير -->
+            <section id="view-decrypt" class="view-section">
+                <div class="form-group">
+                    <label class="form-label">النص المُشفّر:</label>
+                    <textarea id="dec-text" class="text-area" placeholder="الصق النص المُشفّر (Base64) هنا..." dir="ltr"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">كلمة المرور الخاصة بفك التشفير:</label>
+                    <div class="password-container">
+                        <input type="password" id="dec-pass" class="text-input" placeholder="كلمة المرور...">
+                        <button class="toggle-btn" onclick="toggleVis('dec-pass', this)">👁️</button>
+                    </div>
+                </div>
+
+                <button class="action-btn-main decrypt-mode" id="btn-decrypt">فك التشفير واستعادة النص</button>
+
+                <div class="result-box clearfix" id="dec-result-box">
+                    <div id="dec-output" style="direction: rtl; text-align: right; font-family: 'Cairo', sans-serif;"></div>
+                    <button class="btn-action-small" onclick="copyResult('dec-output')">📋 نسخ الرسالة</button>
+                </div>
+            </section>
+
+            <!-- 3. قسم البصمة (Hashing) -->
+            <section id="view-hash" class="view-section">
+                <div class="alert-box">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="min-width: 24px;"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <div>
+                        <strong>تأكيد سلامة النص (Hashing):</strong> تُستخدم البصمة لتأكيد عدم العبث بالنص الأصلي. حتى إذا تغير حرف واحد، ستتغير البصمة بالكامل ولا يمكن استرجاع النص من البصمة مطلقاً (خوارزمية في اتجاه واحد).
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">النص:</label>
+                    <textarea id="hash-text" class="text-area" placeholder="اكتب النص للحصول على بصمته الثابتة..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الخوارزمية:</label>
+                    <select id="hash-algo" class="text-input">
+                        <option value="SHA-256">SHA-256 (مُقترح وشائع)</option>
+                        <option value="SHA-512">SHA-512 (الأقوى)</option>
+                        <option value="SHA-1">SHA-1 (ضعيف نسبياً)</option>
+                    </select>
+                </div>
+
+                <button class="action-btn-main" id="btn-hash" style="background: linear-gradient(135deg, var(--surface-hover), var(--border)); color:var(--text); border:1px solid var(--text-muted)">إنشاء البصمة المشفرة</button>
+
+                <div class="result-box clearfix" id="hash-result-box">
+                    <div id="hash-output" style="word-break: break-all; color: var(--warning);"></div>
+                    <button class="btn-action-small" onclick="copyResult('hash-output')">📋 نسخ البصمة</button>
+                </div>
+            </section>
+        </main>
+
+        <div class="transparency-footer">
+            أداة <strong>مُـشَـفِّـر</strong> تعمل بشكل <span>كامل 100% داخل جهازك (Client-Side)</span>.<br>
+            يتم التشفير باستخدام خوارزمية <span>AES-GCM (256-bit)</span> التابعة لواجهة Web Crypto المدمجة بالمتصفحات.<br>
+            لم ولن يتم إرسال أي نصوص لأي خادم في العالم. 🛡️
+        </div>
+    </div>
+
+    <div class="toast" id="toast">رسالة إشعار!</div>
+
+    <script>
+        // --- إدارة الواجهة (Tabs) ---
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const views = document.querySelectorAll('.view-section');
+        
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                navBtns.forEach(b => b.classList.remove('active'));
+                views.forEach(v => v.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(`view-${btn.dataset.view}`).classList.add('active');
+            });
+        });
+
+        // --- إظهار/إخفاء كلمة المرور ---
+        function toggleVis(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                btn.style.color = "var(--primary)";
+            } else {
+                input.type = "password";
+                btn.style.color = "var(--text-muted)";
+            }
+        }
+
+        // --- أدوات النظام (تنبيه ونسخ) ---
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg; 
+            toast.style.background = isError ? "var(--danger)" : "var(--text)";
+            toast.style.color = isError ? "white" : "var(--bg-dark)";
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function copyResult(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            if(!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("✅ تم النسخ إلى الحافظة!");
+            }).catch(err => {
+                showToast("❌ فشل النسخ، متصفحك قد لا يدعم هذه الخاصية.", true);
+            });
+        }
+
+        // --- دالات تحويل Buffer و Base64 ---
+        const bufferToBase64 = (buffer) => {
+            const bytes = new Uint8Array(buffer);
+            let binary = '';
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return window.btoa(binary);
+        };
+
+        const base64ToBuffer = (base64) => {
+            const binaryString = window.atob(base64);
+            const bytes = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        };
+
+        // --- محرك التشفير القوي المعتمد على متصفح الويب (Web Crypto API) ---
+        const encoder = new TextEncoder();
+        const decoder = new TextDecoder();
+
+        // اشتقاق مفتاح معقد جداً من كلمة المرور
+        async function getDerivationKey(password) {
+            return window.crypto.subtle.importKey("raw", encoder.encode(password), {name: "PBKDF2"}, false, ["deriveKey"]);
+        }
+
+        async function deriveKey(passwordKey, salt) {
+            return window.crypto.subtle.deriveKey(
+                {
+                    name: "PBKDF2",
+                    salt: salt,
+                    iterations: 100000, // عدد التكرارات لجعل اختراق المفتاح عشوائياً شبه مستحيل
+                    hash: "SHA-256"
+                },
+                passwordKey,
+                {name: "AES-GCM", length: 256},
+                false,
+                ["encrypt", "decrypt"]
+            );
+        }
+
+        // عملية التشفير (الملك)
+        document.getElementById('btn-encrypt').addEventListener('click', async () => {
+            const text = document.getElementById('enc-text').value;
+            const password = document.getElementById('enc-pass').value;
+
+            if(!text) return showToast("⚠️ يرجى إدخال النص المطلوب تشفيره.", true);
+            if(!password) return showToast("⚠️ يرجى إدخال كلمة المرور السريّة.", true);
+
+            try {
+                // إعدادات المتغيرات للتشفير (ملح و مسار القيمة الابتدائية)
+                const salt = window.crypto.getRandomValues(new Uint8Array(16));
+                const iv = window.crypto.getRandomValues(new Uint8Array(12));
+                
+                // استخراج مفتاح مشفر معتمد على التوقيع
+                const keyMaterial = await getDerivationKey(password);
+                const cryptoKey = await deriveKey(keyMaterial, salt);
+                
+                // تشفير الرسالة بـ AES-256-GCM
+                const encrypted = await window.crypto.subtle.encrypt(
+                    { name: "AES-GCM", iv: iv },
+                    cryptoKey,
+                    encoder.encode(text)
+                );
+
+                // دمج (الملح + IV + الرسالة المشفرة) لنقلها بمتغير Base64 واحد للمستلم
+                const payload = new Uint8Array(salt.byteLength + iv.byteLength + encrypted.byteLength);
+                payload.set(salt, 0);
+                payload.set(iv, salt.byteLength);
+                payload.set(new Uint8Array(encrypted), salt.byteLength + iv.byteLength);
+
+                const finalBase64 = bufferToBase64(payload);
+
+                document.getElementById('enc-result-box').classList.add('show');
+                document.getElementById('enc-output').innerText = finalBase64;
+                showToast("🔒 تم التشفير بنجاح!");
+            } catch (err) {
+                console.error(err);
+                showToast("❌ حدث خطأ داخلي أثناء التشفير.", true);
+            }
+        });
+
+        // عملية فك التشفير
+        document.getElementById('btn-decrypt').addEventListener('click', async () => {
+            const b64Data = document.getElementById('dec-text').value.trim();
+            const password = document.getElementById('dec-pass').value;
+
+            if(!b64Data) return showToast("⚠️ يرجى إدخال النص المُشفر.", true);
+            if(!password) return showToast("⚠️ يرجى إدخال كلمة المرور السريّة.", true);
+
+            try {
+                // استعادة الملف الثنائي من الـ Base64
+                let payloadBuf;
+                try {
+                    payloadBuf = base64ToBuffer(b64Data);
+                } catch(e) {
+                    throw new Error("تشفير تالف أو معطوب.");
+                }
+
+                if (payloadBuf.byteLength < 28) throw new Error("طول النص أقل من المطلوب لبيانات سليمة.");
+
+                const payloadView = new Uint8Array(payloadBuf);
+                
+                // فصل البيانات
+                const salt = payloadView.slice(0, 16);
+                const iv = payloadView.slice(16, 28);
+                const data = payloadView.slice(28);
+
+                // تجهيز المفتاح المعاكس بناءً على الملح المخفي في البيانات
+                const keyMaterial = await getDerivationKey(password);
+                const cryptoKey = await deriveKey(keyMaterial, salt);
+
+                // المحاولة الخطرة (قد تفشل لو الباسورد خطأ أو تعدل حرف من التشفير)
+                const decryptedBuffer = await window.crypto.subtle.decrypt(
+                    { name: "AES-GCM", iv: iv },
+                    cryptoKey,
+                    data
+                );
+
+                const originalText = decoder.decode(decryptedBuffer);
+
+                document.getElementById('dec-result-box').classList.add('show');
+                document.getElementById('dec-output').innerText = originalText;
+                showToast("🔓 تمت استعادة النص الأصلي بنجاح!");
+
+            } catch (err) {
+                document.getElementById('dec-result-box').classList.remove('show');
+                showToast("❌ فك التشفير فشل! الكلمة السرية خاطئة أو أن التشفير تالف.", true);
+            }
+        });
+
+
+        // محرك البصمة (Hash Function)
+        document.getElementById('btn-hash').addEventListener('click', async () => {
+            const text = document.getElementById('hash-text').value;
+            const algo = document.getElementById('hash-algo').value; // SHA-256 الخ
+
+            if(!text) return showToast("⚠️ يرجى إدخال نص لتوليد بصمته.", true);
+
+            try {
+                const buffer = encoder.encode(text);
+                const hashBuffer = await window.crypto.subtle.digest(algo, buffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+                document.getElementById('hash-result-box').classList.add('show');
+                document.getElementById('hash-output').innerText = hashHex;
+                showToast("✅ تم إنشاء البصمة!");
+            } catch (error) {
+                showToast("❌ حدث خطأ غير متوقع.", true);
+            }
+        });
+
+    </script>
+</body>
+</html>
